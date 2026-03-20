@@ -1,7 +1,7 @@
 .venv
 venv/
-*.env
-*.env.local
+.env
+.env.local
 *__pycache__/
 *.log
 /
@@ -17,8 +17,6 @@ __pycache__/
 htmlcov/
 dist/
 build/
-*.egg-info/
-.env
-.env.*
+.egg-info/
 .claude
 lib/
