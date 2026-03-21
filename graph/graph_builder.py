@@ -1,14 +1,3 @@
-"""
-Orchestrates full PDF ingestion → populated GraphStore.
-Steps:
-  1. Parse PDF → RawBlock list
-  2. Build hierarchy tree → Node tree
-  3. Register all nodes + PARENT_OF + NEXT edges
-  4. Annotate entities + keywords
-  5. Build semantic edges (KEYWORD_LINK, ENTITY_LINK)
-  6. Resolve REF_LINKs from "see §X" patterns
-  7. Generate chapter/section summaries via LLM
-"""
 from __future__ import annotations
 
 import asyncio
@@ -34,9 +23,6 @@ class GraphBuilder:
         self.settings = settings
 
     def ingest_pdf(self, pdf_bytes: bytes, filename: str) -> str:
-        """
-        Full ingestion pipeline. Returns root node id.
-        """
         print(f"[GraphBuilder] Parsing {filename}…")
         blocks = parse_pdf(pdf_bytes, self.settings.min_heading_font_ratio)
         print(f"  → {len(blocks)} blocks extracted")
@@ -68,8 +54,6 @@ class GraphBuilder:
         print(f"  → Done: {stats}")
         return root.id
 
-    # ── Tree registration ─────────────────────────────────────────────────────
-
     def _register_tree(self, node: Node, parent_id: str | None) -> None:
         """Recursively add all nodes and structural edges to the store."""
         self.store.add_node(node)
@@ -95,7 +79,6 @@ class GraphBuilder:
                 ))
             prev_child_id = child.id
 
-    # ── Semantic edges ────────────────────────────────────────────────────────
 
     def _build_semantic_edges(self, doc_root_id: str) -> None:
         """
@@ -209,7 +192,6 @@ class GraphBuilder:
                         ))
                         added.add(pair)
 
-    # ── Chapter summary generation ─────────────────────────────────────────────
 
     def _generate_chapter_summaries_sync(self, doc_root_id: str) -> None:
         asyncio.run(self._generate_chapter_summaries(doc_root_id))
@@ -271,7 +253,6 @@ class GraphBuilder:
         if heading_nodes:
             await asyncio.gather(*[summarize_one(n) for n in heading_nodes])
 
-    # ── Helpers ───────────────────────────────────────────────────────────────
 
     def _collect_doc_nodes(self, doc_root_id: str) -> list[Node]:
         """BFS from root, collect all nodes in this document."""
@@ -291,8 +272,6 @@ class GraphBuilder:
             queue.extend(c.id for c in children)
         return result
 
-
-# ── Module-level helpers ──────────────────────────────────────────────────────
 
 def _jaccard(a: set, b: set) -> float:
     union = a | b

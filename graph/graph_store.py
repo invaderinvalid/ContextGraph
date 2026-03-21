@@ -15,8 +15,6 @@ class GraphStore:
         self._g = DocumentGraph()
         self._g.nx_graph = nx.MultiDiGraph()
 
-    # ── Node operations ───────────────────────────────────────────────────────
-
     def add_node(self, node: Node) -> None:
         self._g.nodes[node.id] = node
         self._g.nx_graph.add_node(node.id, node_type=node.node_type)
@@ -71,7 +69,6 @@ class GraphStore:
             **edge.metadata,
         )
 
-    # ── Traversal ─────────────────────────────────────────────────────────────
 
     def get_neighbors(
         self,
@@ -161,7 +158,6 @@ class GraphStore:
             "figures": sum(1 for n in nodes if n.node_type == "figure"),
         }
 
-    # ── Visualization helper ──────────────────────────────────────────────────
 
     # Production-grade color palette (modern, high-contrast on dark bg)
     _NODE_STYLE = {

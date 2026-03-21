@@ -1,7 +1,6 @@
 from __future__ import annotations
 import asyncio
 import streamlit as st
-
 from query.pipeline import run_pipeline_steps_1_4, get_synthesis_messages, finalize_ctx
 from ui import state
 from ui.components.citations import render_citations
