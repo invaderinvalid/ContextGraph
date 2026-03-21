@@ -45,7 +45,7 @@ def expand_subgraph(
             continue
 
         edge_types = _HOP1_TYPES if hop == 0 else _HOP2_TYPES
-        neighbors = store.get_neighbors(node_id, edge_types=edge_types, direction="both")
+        neighbors = store.get_neighbors(node_id, edge_types=edge_types, direction="out")
 
         for neighbor, edge in neighbors:
             if neighbor.id not in visited:

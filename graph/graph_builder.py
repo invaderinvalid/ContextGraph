@@ -251,7 +251,10 @@ class GraphBuilder:
                     },
                 ]
                 try:
-                    summary = await self.llm.complete(messages, max_tokens=200, temperature=0.0)
+                    summary = await self.llm.complete(
+                        messages, max_tokens=200, temperature=0.0,
+                        model=self.settings.summary_model_name or None,
+                    )
                 except Exception:
                     summary = text[:200]
 

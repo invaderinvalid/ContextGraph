@@ -90,8 +90,11 @@ def _handle_question(question: str) -> None:
                 status.update(label="Generating answer…", state="running", expanded=False)
 
             except Exception as e:
-                status.update(label="Search failed", state="error", expanded=True)
-                st.error(f"Pipeline error: {e}")
+                status.update(label=f"Pipeline error — {type(e).__name__}", state="error", expanded=True)
+                st.error(
+                    f"**{type(e).__name__}:** {e}\n\n"
+                    "Check that a document is ingested and `OPENROUTER_API_KEY` is set correctly."
+                )
                 state.add_message("assistant", f"Error: {e}")
                 return
 
@@ -102,8 +105,8 @@ def _handle_question(question: str) -> None:
                 state.get_llm().stream_sync(messages, max_tokens=2048, temperature=0.1)
             )
         except Exception as e:
-            full_answer = f"Generation error: {e}"
-            st.error(full_answer)
+            full_answer = f"Answer generation failed ({type(e).__name__}): {e}"
+            st.error(full_answer + "\n\nYou can retry by submitting the same question.")
 
         # 4. Parse confidence + citations from streamed text
         ctx = finalize_ctx(ctx, full_answer)

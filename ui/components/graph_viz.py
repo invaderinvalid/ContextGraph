@@ -27,7 +27,7 @@ _PHYSICS_OPTIONS = """
     },
     "stabilization": {
       "enabled": true,
-      "iterations": 250,
+      "iterations": 50,
       "updateInterval": 25,
       "fit": true
     },
@@ -207,6 +207,23 @@ def render_graph_viz() -> None:
         st.info("No nodes to visualize for the last query.")
         return
 
+    _cache_key = frozenset(ctx.subgraph_node_ids)
+    if st.session_state.get("_graph_html_key") == _cache_key:
+        components.html(st.session_state["_graph_html"], height=580, scrolling=False)
+        cols = st.columns(6)
+        legend = [("🟣", "Document"), ("🟢", "Chapter"), ("🔵", "Section"),
+                  ("🟠", "Paragraph"), ("🔴", "Table"), ("🟣", "Figure")]
+        for col, (icon, label) in zip(cols, legend):
+            col.caption(f"{icon} {label}")
+        n_nodes = len(viz_data["nodes"])
+        n_edges = len(viz_data["edges"])
+        st.caption(
+            f"{n_nodes} nodes · {n_edges} edges · "
+            f"solid = structural · dashed = semantic · "
+            f"↓ parent · → next · KW keyword · ENT entity · REF cross-ref"
+        )
+        return
+
     try:
         from pyvis.network import Network
 
@@ -269,6 +286,8 @@ def render_graph_viz() -> None:
             + _NAV_BUTTON_CSS,
         )
 
+        st.session_state["_graph_html_key"] = _cache_key
+        st.session_state["_graph_html"] = html_content
         components.html(html_content, height=580, scrolling=False)
 
         # Legend row — updated for the new color palette

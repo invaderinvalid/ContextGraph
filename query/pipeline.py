@@ -51,12 +51,18 @@ async def run_pipeline_steps_1_4(
     ctx.scored_nodes = deduplicate_nodes(ctx.scored_nodes)
     ctx.packed_context, ctx.citations = pack_context(ctx.scored_nodes, question, settings)
 
-    # Optional Scaledown compression
+    # Optional Scaledown compression — run in a thread, bound by timeout
     ctx.scaledown_stats = {}
     if scaledown and ctx.packed_context:
-        compressed, stats = scaledown.compress(ctx.packed_context, question)
-        ctx.packed_context = compressed
-        ctx.scaledown_stats = stats
+        try:
+            compressed, stats = await asyncio.wait_for(
+                asyncio.to_thread(scaledown.compress, ctx.packed_context, question),
+                timeout=2.0,
+            )
+            ctx.packed_context = compressed
+            ctx.scaledown_stats = stats
+        except (asyncio.TimeoutError, Exception):
+            pass  # keep original context; scaledown_stats stays {}
 
     ctx.subgraph_node_ids = [n.id for n, _ in ctx.scored_nodes[:40]]
     ctx.pipeline_latency_ms = (time.perf_counter() - _t0) * 1000

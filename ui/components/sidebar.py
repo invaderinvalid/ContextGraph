@@ -132,6 +132,11 @@ def _render_metrics_section() -> None:
     if not metrics:
         return
 
+    last = metrics[-1]
+    c1, c2 = st.columns(2)
+    c1.metric("Last query", f"{last['pipeline_ms']:.0f} ms")
+    c2.metric("Confidence", f"{last['confidence']:.0%}")
+
     with st.expander("📊 Performance Metrics", expanded=False):
         n = len(metrics)
         avg_ms = sum(m["pipeline_ms"] for m in metrics) / n

@@ -34,7 +34,8 @@ class Settings:
 
     # Summary generation
     summary_max_input_chars: int = 4000
-    summary_concurrency: int = 5
+    summary_concurrency: int = 15
+    summary_model_name: str = ""  # empty = use model_name
 
     # Scaledown (optional context compression)
     scaledown_api_key: str = ""
@@ -56,4 +57,5 @@ def load_settings() -> Settings:
         ),
         scaledown_api_key=os.environ.get("SCALEDOWN_API_KEY", ""),
         scaledown_rate=os.environ.get("SCALEDOWN_RATE", "auto"),
+        summary_model_name=os.environ.get("SUMMARY_MODEL_NAME", ""),
     )

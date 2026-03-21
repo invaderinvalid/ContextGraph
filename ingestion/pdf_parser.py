@@ -7,10 +7,10 @@ from __future__ import annotations
 
 import re
 import statistics
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
-from typing import Literal
-
 from io import BytesIO
+from typing import Literal
 
 import fitz  # pymupdf
 import pdfplumber
@@ -46,76 +46,58 @@ class RawBlock:
 
 def parse_pdf(pdf_bytes: bytes, min_heading_font_ratio: float = 1.15) -> list[RawBlock]:
     """Parse PDF bytes into a list of RawBlock objects sorted by (page, y0)."""
-    # --- Pass 1: collect font metadata per page via fitz ---
-    font_info = _extract_font_info(pdf_bytes)
+    # Run fitz (font metadata) and pdfplumber (tables + words) in parallel —
+    # they both open the same in-memory bytes independently.
+    with ThreadPoolExecutor(max_workers=2) as ex:
+        fut_fonts = ex.submit(_extract_font_info, pdf_bytes)
+        fut_pages = ex.submit(_extract_page_data, pdf_bytes)
+    font_info = fut_fonts.result()
+    page_data = fut_pages.result()
 
-    # --- Compute median body font size across entire document ---
-    all_sizes = [s for page_data in font_info.values() for s in page_data["sizes"]]
-    if all_sizes:
-        median_size = statistics.median(all_sizes)
-    else:
-        median_size = 10.0
+    all_sizes = [s for pd in font_info.values() for s in pd["sizes"]]
+    median_size = statistics.median(all_sizes) if all_sizes else 10.0
 
     blocks: list[RawBlock] = []
 
-    with pdfplumber.open(BytesIO(pdf_bytes)) as pdf:
-        for page_num, page in enumerate(pdf.pages, start=1):
-            page_font_map = font_info.get(page_num, {"map": {}})
+    for page_num in sorted(page_data.keys()):
+        pdata = page_data[page_num]
+        table_bboxes: list = []
 
-            # --- Tables first (pdfplumber has good table detection) ---
-            tables = page.find_tables()
-            table_bboxes = []
-            for table in tables:
-                bbox = table.bbox
-                table_bboxes.append(bbox)
-                raw_html = _table_to_html(table.extract())
-                text = _table_to_text(table.extract())
-                blocks.append(RawBlock(
-                    page=page_num,
-                    bbox=bbox,
+        for t in pdata["tables"]:
+            bbox = t["bbox"]
+            table_bboxes.append(bbox)
+            blocks.append(RawBlock(
+                page=page_num,
+                bbox=bbox,
+                text=_table_to_text(t["rows"]),
+                block_type="table",
+                raw_html=_table_to_html(t["rows"]),
+            ))
+
+        for tb in _group_words_into_blocks(pdata["words"], table_bboxes):
+            text = tb["text"].strip()
+            if not text:
+                continue
+            bbox = tb["bbox"]
+            blocks.append(RawBlock(
+                page=page_num,
+                bbox=bbox,
+                text=text,
+                block_type=_classify_block(
                     text=text,
-                    block_type="table",
-                    raw_html=raw_html,
-                ))
-
-            # --- Text blocks (excluding table regions) ---
-            words = page.extract_words(extra_attrs=["fontname", "size"])
-            text_blocks = _group_words_into_blocks(words, table_bboxes)
-
-            for tb in text_blocks:
-                text = tb["text"].strip()
-                if not text:
-                    continue
-
-                font_sizes = tb["sizes"]
-                is_bold = tb["is_bold"]
-                bbox = tb["bbox"]
-                indent_level = _estimate_indent(bbox[0], page.width)
-
-                block_type = _classify_block(
-                    text=text,
-                    font_sizes=font_sizes,
-                    is_bold=is_bold,
+                    font_sizes=tb["sizes"],
+                    is_bold=tb["is_bold"],
                     median_size=median_size,
                     min_ratio=min_heading_font_ratio,
-                    page_height=page.height,
+                    page_height=pdata["height"],
                     y0=bbox[1],
-                )
+                ),
+                font_sizes=tb["sizes"],
+                is_bold=tb["is_bold"],
+                indent_level=_estimate_indent(bbox[0], pdata["width"]),
+                see_refs=_detect_see_references(text),
+            ))
 
-                see_refs = _detect_see_references(text)
-
-                blocks.append(RawBlock(
-                    page=page_num,
-                    bbox=bbox,
-                    text=text,
-                    block_type=block_type,
-                    font_sizes=font_sizes,
-                    is_bold=is_bold,
-                    indent_level=indent_level,
-                    see_refs=see_refs,
-                ))
-
-    # Sort by page then top-to-bottom y0
     blocks.sort(key=lambda b: (b.page, b.bbox[1]))
 
     # Fallback: if no headings found, lower the ratio threshold and re-classify
@@ -134,6 +116,24 @@ def parse_pdf(pdf_bytes: bytes, min_heading_font_ratio: float = 1.15) -> list[Ra
                 )
 
     return blocks
+
+
+def _extract_page_data(pdf_bytes: bytes) -> dict[int, dict]:
+    """Extract tables and words from all pages using pdfplumber."""
+    result: dict[int, dict] = {}
+    with pdfplumber.open(BytesIO(pdf_bytes)) as pdf:
+        for page_num, page in enumerate(pdf.pages, start=1):
+            tables = []
+            for table in page.find_tables():
+                rows = table.extract()
+                tables.append({"bbox": table.bbox, "rows": rows})
+            result[page_num] = {
+                "tables": tables,
+                "words": page.extract_words(extra_attrs=["fontname", "size"]),
+                "width": page.width,
+                "height": page.height,
+            }
+    return result
 
 
 def _extract_font_info(pdf_bytes: bytes) -> dict[int, dict]:

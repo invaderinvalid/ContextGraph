@@ -31,9 +31,10 @@ class LLMClient:
         max_tokens: int = 4096,
         temperature: float = 0.1,
         response_format: dict | None = None,
+        model: str | None = None,
     ) -> str:
         kwargs: dict[str, Any] = {
-            "model": self.model,
+            "model": model or self.model,
             "messages": messages,
             "max_tokens": max_tokens,
             "temperature": temperature,

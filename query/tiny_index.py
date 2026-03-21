@@ -3,6 +3,7 @@ Step 1: Build a tiny index of chapter summaries and use LLM to select entry node
 """
 from __future__ import annotations
 
+import asyncio
 import re
 
 from config.settings import Settings
@@ -47,7 +48,7 @@ async def select_entry_nodes(
     """
     tiny_index = tiny_index_cache or build_tiny_index(store, settings.tiny_index_max_chars)
 
-    if not tiny_index.strip():
+    if not tiny_index.strip() or tiny_index.count("\n") < 3:
         return _keyword_fallback(question, store)
 
     system_prompt = (
@@ -64,20 +65,23 @@ async def select_entry_nodes(
     )
 
     try:
-        result = await llm.complete_json(
-            messages=[
-                {"role": "system", "content": system_prompt},
-                {"role": "user", "content": user_prompt},
-            ],
-            max_tokens=128,
-            temperature=0.0,
+        result = await asyncio.wait_for(
+            llm.complete_json(
+                messages=[
+                    {"role": "system", "content": system_prompt},
+                    {"role": "user", "content": user_prompt},
+                ],
+                max_tokens=128,
+                temperature=0.0,
+            ),
+            timeout=1.5,
         )
         node_ids = result.get("node_ids", [])
         # Validate: keep only IDs that exist in the store
         valid = [nid for nid in node_ids if store.get_node(nid) is not None]
         if valid:
             return valid
-    except Exception:
+    except (asyncio.TimeoutError, Exception):
         pass
 
     return _keyword_fallback(question, store)

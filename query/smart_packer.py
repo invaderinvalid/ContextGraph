@@ -4,7 +4,7 @@ Step 3: Score candidate nodes, deduplicate, and format with provenance.
 from __future__ import annotations
 
 import re
-from collections import Counter
+from collections import Counter, defaultdict
 
 from config.settings import Settings
 from graph.models import Node
@@ -46,23 +46,28 @@ def deduplicate_nodes(
 ) -> list[tuple[Node, float]]:
     """
     Remove nodes whose text is highly similar to a higher-scored node already kept.
-    Only considers nodes sharing the same path prefix (same parent section).
+    Only considers nodes sharing the same parent path (same section).
+    Pre-buckets by parent path to avoid O(n²) cross-section comparisons.
     """
-    kept: list[tuple[Node, float]] = []
+    buckets: dict[str, list[tuple[Node, float]]] = defaultdict(list)
+    singletons: list[tuple[Node, float]] = []
 
     for node, score in scored_nodes:
-        is_dup = False
-        for kept_node, kept_score in kept:
-            # Only deduplicate within the same parent section
-            same_parent = _share_path_prefix(node.path, kept_node.path)
-            if same_parent:
-                overlap = _text_jaccard(node.text, kept_node.text)
-                if overlap > 0.85:
-                    is_dup = True
-                    break
-        if not is_dup:
-            kept.append((node, score))
+        parts = node.path.split(" > ")
+        if len(parts) >= 2:
+            buckets[" > ".join(parts[:-1])].append((node, score))
+        else:
+            singletons.append((node, score))
 
+    kept: list[tuple[Node, float]] = list(singletons)
+    for bucket in buckets.values():
+        bucket_kept: list[tuple[Node, float]] = []
+        for node, score in bucket:
+            if not any(_text_jaccard(node.text, kn.text) > 0.85 for kn, _ in bucket_kept):
+                bucket_kept.append((node, score))
+        kept.extend(bucket_kept)
+
+    kept.sort(key=lambda x: x[1], reverse=True)
     return kept
 
 

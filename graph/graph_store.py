@@ -221,10 +221,9 @@ class GraphStore:
                 },
             })
 
-        node_id_set = set(node_ids)
         viz_edges = []
-        for src, tgt, key, data in self._g.nx_graph.edges(data=True, keys=True):
-            if src in node_id_set and tgt in node_id_set:
+        sg = self._g.nx_graph.subgraph(node_ids)
+        for src, tgt, key, data in sg.edges(data=True, keys=True):
                 etype = data.get("edge_type", "")
                 es = self._EDGE_STYLE.get(etype, self._DEFAULT_EDGE_STYLE)
                 viz_edges.append({
