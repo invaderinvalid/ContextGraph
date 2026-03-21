@@ -57,6 +57,142 @@ _PHYSICS_OPTIONS = """
 }
 """
 
+# ── Glassmorphic navigation button CSS ────────────────────────────────────────
+# Targets the vis.js navigation buttons: up, down, left, right, zoomIn, zoomOut, zoomExtends
+_NAV_BUTTON_CSS = """
+<style>
+  /* ── Base button: frosted glass panel ──────────────────────────── */
+  div.vis-navigation div.vis-button {
+    background: linear-gradient(135deg,
+      rgba(99, 102, 241, 0.15) 0%,
+      rgba(6, 182, 212, 0.10) 50%,
+      rgba(139, 92, 246, 0.12) 100%) !important;
+    backdrop-filter: blur(12px) saturate(1.4) !important;
+    -webkit-backdrop-filter: blur(12px) saturate(1.4) !important;
+    border: 1px solid rgba(255, 255, 255, 0.12) !important;
+    border-radius: 12px !important;
+    box-shadow:
+      0 4px 16px rgba(0, 0, 0, 0.35),
+      inset 0 1px 0 rgba(255, 255, 255, 0.08),
+      0 0 0 1px rgba(99, 102, 241, 0.10) !important;
+    transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1) !important;
+    width: 36px !important;
+    height: 36px !important;
+    cursor: pointer !important;
+    opacity: 0.85 !important;
+  }
+
+  /* ── Hover: glow + lift ────────────────────────────────────────── */
+  div.vis-navigation div.vis-button:hover {
+    background: linear-gradient(135deg,
+      rgba(99, 102, 241, 0.30) 0%,
+      rgba(6, 182, 212, 0.22) 50%,
+      rgba(139, 92, 246, 0.25) 100%) !important;
+    border-color: rgba(99, 102, 241, 0.45) !important;
+    box-shadow:
+      0 6px 24px rgba(99, 102, 241, 0.30),
+      inset 0 1px 0 rgba(255, 255, 255, 0.15),
+      0 0 20px rgba(99, 102, 241, 0.15) !important;
+    transform: translateY(-1px) scale(1.08) !important;
+    opacity: 1 !important;
+  }
+
+  /* ── Active press: inset depth ─────────────────────────────────── */
+  div.vis-navigation div.vis-button:active {
+    transform: translateY(0px) scale(0.96) !important;
+    box-shadow:
+      0 2px 8px rgba(0, 0, 0, 0.4),
+      inset 0 2px 4px rgba(0, 0, 0, 0.3) !important;
+    background: linear-gradient(135deg,
+      rgba(99, 102, 241, 0.35) 0%,
+      rgba(6, 182, 212, 0.28) 50%,
+      rgba(139, 92, 246, 0.30) 100%) !important;
+  }
+
+  /* ── Directional buttons: custom accent tints ──────────────────── */
+  div.vis-navigation div.vis-button.vis-up {
+    border-top: 2px solid rgba(34, 211, 238, 0.50) !important;
+  }
+  div.vis-navigation div.vis-button.vis-down {
+    border-bottom: 2px solid rgba(34, 211, 238, 0.50) !important;
+  }
+  div.vis-navigation div.vis-button.vis-left {
+    border-left: 2px solid rgba(34, 211, 238, 0.50) !important;
+  }
+  div.vis-navigation div.vis-button.vis-right {
+    border-right: 2px solid rgba(34, 211, 238, 0.50) !important;
+  }
+
+  /* ── Zoom buttons: emerald accent ──────────────────────────────── */
+  div.vis-navigation div.vis-button.vis-zoomIn {
+    background: linear-gradient(135deg,
+      rgba(16, 185, 129, 0.18) 0%,
+      rgba(52, 211, 153, 0.12) 100%) !important;
+    border: 1px solid rgba(16, 185, 129, 0.25) !important;
+  }
+  div.vis-navigation div.vis-button.vis-zoomIn:hover {
+    background: linear-gradient(135deg,
+      rgba(16, 185, 129, 0.35) 0%,
+      rgba(52, 211, 153, 0.25) 100%) !important;
+    border-color: rgba(16, 185, 129, 0.50) !important;
+    box-shadow:
+      0 6px 24px rgba(16, 185, 129, 0.25),
+      0 0 20px rgba(16, 185, 129, 0.12) !important;
+  }
+
+  div.vis-navigation div.vis-button.vis-zoomOut {
+    background: linear-gradient(135deg,
+      rgba(245, 158, 11, 0.18) 0%,
+      rgba(251, 191, 36, 0.12) 100%) !important;
+    border: 1px solid rgba(245, 158, 11, 0.25) !important;
+  }
+  div.vis-navigation div.vis-button.vis-zoomOut:hover {
+    background: linear-gradient(135deg,
+      rgba(245, 158, 11, 0.35) 0%,
+      rgba(251, 191, 36, 0.25) 100%) !important;
+    border-color: rgba(245, 158, 11, 0.50) !important;
+    box-shadow:
+      0 6px 24px rgba(245, 158, 11, 0.25),
+      0 0 20px rgba(245, 158, 11, 0.12) !important;
+  }
+
+  /* ── Zoom-to-fit: violet accent ────────────────────────────────── */
+  div.vis-navigation div.vis-button.vis-zoomExtends {
+    background: linear-gradient(135deg,
+      rgba(139, 92, 246, 0.20) 0%,
+      rgba(167, 139, 250, 0.12) 100%) !important;
+    border: 1px solid rgba(139, 92, 246, 0.30) !important;
+  }
+  div.vis-navigation div.vis-button.vis-zoomExtends:hover {
+    background: linear-gradient(135deg,
+      rgba(139, 92, 246, 0.38) 0%,
+      rgba(167, 139, 250, 0.28) 100%) !important;
+    border-color: rgba(139, 92, 246, 0.55) !important;
+    box-shadow:
+      0 6px 24px rgba(139, 92, 246, 0.25),
+      0 0 20px rgba(139, 92, 246, 0.12) !important;
+  }
+
+  /* ── Override default vis.js icon images with cleaner look ─────── */
+  div.vis-navigation div.vis-button:after {
+    filter: brightness(2.0) drop-shadow(0 0 2px rgba(255,255,255,0.3)) !important;
+  }
+
+  /* ── Tooltip styling ───────────────────────────────────────────── */
+  div.vis-tooltip {
+    background: rgba(17, 24, 39, 0.95) !important;
+    backdrop-filter: blur(8px) !important;
+    border: 1px solid rgba(99, 102, 241, 0.25) !important;
+    border-radius: 10px !important;
+    padding: 0 !important;
+    color: #E5E7EB !important;
+    font-family: Inter, system-ui, sans-serif !important;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.5), 0 0 24px rgba(99,102,241,0.08) !important;
+    max-width: 360px !important;
+  }
+</style>
+"""
+
 
 def render_graph_viz() -> None:
     ctx = state.get_last_ctx()
@@ -85,51 +221,76 @@ def render_graph_viz() -> None:
         net.set_options(_PHYSICS_OPTIONS)
 
         for node in viz_data["nodes"]:
-            net.add_node(
-                node["id"],
-                label=node["label"],
-                title=node["title"],
-                color={"background": node["color"], "border": _darken(node["color"]), "highlight": {"background": node["color"], "border": "#ffffff"}},
-                size=node["size"],
-                font={"size": 11 if node["size"] < 16 else 13},
-            )
+            # Pass through all enriched fields from graph_store (shape, shadow, etc.)
+            add_kwargs = {
+                "label": node["label"],
+                "title": node["title"],
+                "color": {
+                    "background": node["color"],
+                    "border": _darken(node["color"]),
+                    "highlight": {"background": node["color"], "border": "#ffffff"},
+                    "hover": {"background": node["color"], "border": "#ffffff"},
+                },
+                "size": node["size"],
+            }
+            # Pass through production-grade styling if present
+            for key in ("shape", "borderWidth", "borderWidthSelected", "shadow", "font"):
+                if key in node:
+                    add_kwargs[key] = node[key]
+
+            net.add_node(node["id"], **add_kwargs)
 
         for edge in viz_data["edges"]:
-            net.add_edge(
-                edge["from"],
-                edge["to"],
-                label=edge["label"] if not edge["dashes"] else "",
-                dashes=edge["dashes"],
-                width=edge["width"],
-                color={"color": "#666666" if edge["dashes"] else "#888888"},
-            )
+            add_kwargs = {
+                "label": edge["label"] if not edge["dashes"] else "",
+                "dashes": edge["dashes"],
+                "width": edge["width"],
+            }
+            # Use per-edge-type color if provided, else fallback
+            if "color" in edge and isinstance(edge["color"], dict):
+                add_kwargs["color"] = edge["color"]
+            else:
+                add_kwargs["color"] = {"color": "#666666" if edge["dashes"] else "#888888"}
+            # Pass through smooth, arrows, font if present
+            for key in ("smooth", "arrows", "font"):
+                if key in edge:
+                    add_kwargs[key] = edge[key]
+
+            net.add_edge(edge["from"], edge["to"], **add_kwargs)
 
         with tempfile.NamedTemporaryFile(suffix=".html", delete=False, mode="w") as f:
             net.save_graph(f.name)
             html_content = open(f.name).read()
 
-        # Inject CSS to remove pyvis default white background
+        # Inject dark background + glassmorphic button CSS
         html_content = html_content.replace(
             "<body>",
-            '<body style="background:#111827;margin:0;padding:0;">',
+            '<body style="background:#111827;margin:0;padding:0;">'
+            + _NAV_BUTTON_CSS,
         )
 
         components.html(html_content, height=580, scrolling=False)
 
-        # Legend row
-        cols = st.columns(4)
+        # Legend row — updated for the new color palette
+        cols = st.columns(6)
         legend = [
-            ("🔵", "Chapter / Document"),
-            ("🟢", "Section"),
+            ("🟣", "Document"),
+            ("🟢", "Chapter"),
+            ("🔵", "Section"),
             ("🟠", "Paragraph"),
-            ("🔴 ⚫", "Table / Figure"),
+            ("🔴", "Table"),
+            ("🟣", "Figure"),
         ]
         for col, (icon, label) in zip(cols, legend):
             col.caption(f"{icon} {label}")
 
         n_nodes = len(viz_data["nodes"])
         n_edges = len(viz_data["edges"])
-        st.caption(f"{n_nodes} nodes · {n_edges} edges · solid = structural, dashed = semantic")
+        st.caption(
+            f"{n_nodes} nodes · {n_edges} edges · "
+            f"solid = structural · dashed = semantic · "
+            f"↓ parent · → next · KW keyword · ENT entity · REF cross-ref"
+        )
 
     except ImportError:
         st.warning("Install `pyvis` to enable graph visualization: `pip install pyvis`")
@@ -140,6 +301,15 @@ def render_graph_viz() -> None:
 def _darken(hex_color: str) -> str:
     """Return a slightly darker shade for node borders."""
     _darker = {
+        # New production palette
+        "#6366F1": "#4338CA",   # document (indigo)
+        "#10B981": "#059669",   # chapter (emerald)
+        "#06B6D4": "#0891B2",   # section (cyan)
+        "#F59E0B": "#D97706",   # paragraph (amber)
+        "#EF4444": "#DC2626",   # table (red)
+        "#8B5CF6": "#7C3AED",   # figure (violet)
+        "#6B7280": "#4B5563",   # fallback (gray)
+        # Legacy palette (backward compat)
         "#4A90D9": "#2C6FAC",
         "#5BA35B": "#3D7A3D",
         "#7BC47B": "#4F9E4F",
@@ -147,4 +317,4 @@ def _darken(hex_color: str) -> str:
         "#D0021B": "#9A0013",
         "#9B9B9B": "#6E6E6E",
     }
-    return _darker.get(hex_color, "#444444")
+    return _darker.get(hex_color, "#374151")
