@@ -1,10 +1,5 @@
-"""
-Expandable citations panel: shows source nodes with path, page, and score.
-"""
 from __future__ import annotations
-
 import streamlit as st
-
 
 def render_citations(
     citations: list[dict],

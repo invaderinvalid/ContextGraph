@@ -1,9 +1,4 @@
-"""
-Regex-based entity extraction + TF-IDF keyword extraction.
-No spaCy dependency (no Python 3.14 wheels available).
-"""
 from __future__ import annotations
-
 import math
 import re
 from collections import Counter, defaultdict
@@ -11,8 +6,6 @@ from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
     from graph.models import Node
-
-# ── Entity patterns ────────────────────────────────────────────────────────────
 
 _RE_LAW = re.compile(
     r"\b(?:Article|Section|Clause|Schedule|Exhibit|Annex|Appendix|Part)\s+[\dA-Z][\w\.]*",

@@ -1,18 +1,9 @@
-"""
-Optional Scaledown context compression layer.
-POST https://api.scaledown.xyz/compress/raw/
-Compresses the packed context before sending to the LLM, reducing token cost and latency.
-"""
 from __future__ import annotations
-
-
 class ScaledownClient:
     BASE_URL = "https://api.scaledown.xyz/compress/raw/"
-
     def __init__(self, api_key: str, rate: str = "auto"):
         self.api_key = api_key
         self.rate = rate
-
     def compress(self, context: str, prompt: str) -> tuple[str, dict]:
         """
         Compress the context string.

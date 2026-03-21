@@ -1,9 +1,6 @@
 from __future__ import annotations
-
 from dataclasses import dataclass, field
-
 from graph.models import Node
-
 
 @dataclass
 class QueryContext:

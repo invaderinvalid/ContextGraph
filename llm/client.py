@@ -1,13 +1,9 @@
 from __future__ import annotations
-
 import asyncio
 import json
 from typing import Any, Generator
-
 from openai import AsyncOpenAI, OpenAI, APIStatusError, APIConnectionError
-
 from config.settings import Settings
-
 
 class LLMClient:
     def __init__(self, settings: Settings):

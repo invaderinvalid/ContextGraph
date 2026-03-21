@@ -1,12 +1,7 @@
-"""
-Step 4: Pack scored nodes into a context string within the LLM window limit.
-"""
 from __future__ import annotations
-
 from config.settings import Settings
 from graph.models import Node
 from query.smart_packer import format_node_with_provenance
-
 
 def pack_context(
     scored_nodes: list[tuple[Node, float]],

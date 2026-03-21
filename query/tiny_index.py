@@ -2,14 +2,11 @@
 Step 1: Build a tiny index of chapter summaries and use LLM to select entry nodes.
 """
 from __future__ import annotations
-
 import asyncio
 import re
-
 from config.settings import Settings
 from graph.graph_store import GraphStore
 from llm.client import LLMClient
-
 
 def build_tiny_index(store: GraphStore, max_chars: int = 3500) -> str:
     """
@@ -20,7 +17,6 @@ def build_tiny_index(store: GraphStore, max_chars: int = 3500) -> str:
     summaries = store.get_chapter_summaries()
     lines = []
     total = 0
-
     for node_id, summary in summaries:
         node = store.get_node(node_id)
         if not node:
@@ -31,9 +27,7 @@ def build_tiny_index(store: GraphStore, max_chars: int = 3500) -> str:
             break
         lines.append(line)
         total += len(line) + 1
-
     return "\n".join(lines)
-
 
 async def select_entry_nodes(
     question: str,

@@ -1,12 +1,6 @@
-"""
-Sidebar: PDF upload, Scaledown toggle, and graph statistics.
-"""
 from __future__ import annotations
-
 import streamlit as st
-
 from ui import state
-
 
 def render_sidebar() -> None:
     with st.sidebar:
@@ -47,7 +41,6 @@ def render_sidebar() -> None:
         st.caption(f"Model: `{settings.model_name}`")
         st.caption("LexMitra · Graph-Based Legislative RAG")
 
-
 def _handle_uploads(uploaded_files) -> None:
     builder = state.get_builder()
     new_files = [f for f in uploaded_files if not state.is_file_ingested(f.name)]
@@ -67,7 +60,6 @@ def _handle_uploads(uploaded_files) -> None:
                 st.success(f"✓ {f.name}")
             except Exception as e:
                 st.error(f"Failed: {f.name} — {e}")
-
 
 def _render_stats() -> None:
     st.subheader("Graph Stats")
@@ -92,10 +84,8 @@ def _render_stats() -> None:
         st.metric("Sections", stats["sections"])
         st.metric("Paragraphs", stats["paragraphs"])
 
-
 def _render_scaledown_section(settings) -> None:
     has_key = bool(settings.scaledown_api_key)
-
     with st.expander("⚡ Scaledown Compression", expanded=has_key):
         if not has_key:
             st.caption(
@@ -126,18 +116,16 @@ def _render_scaledown_section(settings) -> None:
                     f"{s.get('original_tokens', '?')} → {s.get('compressed_tokens', '?')} tokens",
                 )
 
-
 def _render_metrics_section() -> None:
     metrics = state.get_metrics()
     if not metrics:
         return
-
     last = metrics[-1]
     c1, c2 = st.columns(2)
     c1.metric("Last query", f"{last['pipeline_ms']:.0f} ms")
     c2.metric("Confidence", f"{last['confidence']:.0%}")
 
-    with st.expander("📊 Performance Metrics", expanded=False):
+    with st.expander("Performance Metrics", expanded=False):
         n = len(metrics)
         avg_ms = sum(m["pipeline_ms"] for m in metrics) / n
         avg_conf = sum(m["confidence"] for m in metrics) / n

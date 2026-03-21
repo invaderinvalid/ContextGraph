@@ -1,18 +1,11 @@
-"""
-Centralized Streamlit session_state key management.
-All keys defined here — no scattered string literals in components.
-"""
 from __future__ import annotations
-
 import streamlit as st
-
 from config.settings import Settings, load_settings
 from graph.graph_store import GraphStore
 from graph.graph_builder import GraphBuilder
 from llm.client import LLMClient
 from llm.scaledown import ScaledownClient
 from query.tiny_index import build_tiny_index
-
 
 # ── Key constants ─────────────────────────────────────────────────────────────
 KEY_STORE       = "graph_store"

@@ -1,17 +1,9 @@
-"""
-Interactive graph visualization using pyvis, rendered via Streamlit HTML component.
-Shows only the last-query subgraph (≤50 nodes).
-"""
 from __future__ import annotations
-
 import tempfile
-
 import streamlit as st
 import streamlit.components.v1 as components
-
 from ui import state
 
-# Physics options tuned for no overlap, good separation
 _PHYSICS_OPTIONS = """
 {
   "physics": {

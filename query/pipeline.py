@@ -1,12 +1,7 @@
-"""
-Orchestrates the full 5-step query pipeline.
-Exposes run_pipeline_steps_1_4() so the UI can stream Step 5 separately.
-"""
 from __future__ import annotations
 
 import asyncio
 import time
-
 from config.settings import Settings
 from graph.graph_store import GraphStore
 from llm.client import LLMClient
@@ -16,7 +11,6 @@ from query.smart_packer import deduplicate_nodes, score_nodes
 from query.synthesizer import build_synthesis_messages, synthesize_answer, _parse_answer, _match_used_citations
 from query.tiny_index import select_entry_nodes
 from query.traversal import expand_subgraph
-
 
 async def run_pipeline_steps_1_4(
     question: str,
@@ -63,7 +57,6 @@ async def run_pipeline_steps_1_4(
             ctx.scaledown_stats = stats
         except (asyncio.TimeoutError, Exception):
             pass  # keep original context; scaledown_stats stays {}
-
     ctx.subgraph_node_ids = [n.id for n, _ in ctx.scored_nodes[:40]]
     ctx.pipeline_latency_ms = (time.perf_counter() - _t0) * 1000
     return ctx
@@ -80,8 +73,6 @@ def finalize_ctx(ctx: QueryContext, full_answer: str) -> QueryContext:
     ctx.citations = _match_used_citations(ctx.final_answer, ctx.citations)
     return ctx
 
-
-# ── Full non-streaming pipeline (for non-UI use) ──────────────────────────────
 
 async def run_query(
     question: str,

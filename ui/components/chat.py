@@ -1,24 +1,16 @@
-"""
-Chat window: consistent message history + streaming answer + step-by-step status.
-"""
 from __future__ import annotations
-
 import asyncio
-
 import streamlit as st
 
 from query.pipeline import run_pipeline_steps_1_4, get_synthesis_messages, finalize_ctx
 from ui import state
 from ui.components.citations import render_citations
 
-
 def render_chat() -> None:
     store = state.get_store()
     has_docs = store.get_stats()["nodes"] > 0
 
-    # ── Message history ───────────────────────────────────────────────────────
     messages = state.get_messages()
-
     if not messages:
         _render_welcome(has_docs)
 
@@ -33,7 +25,6 @@ def render_chat() -> None:
                         msg.get("scaledown_stats"),
                     )
 
-    # ── Input ─────────────────────────────────────────────────────────────────
     placeholder = (
         "Ask a question about your documents…"
         if has_docs
@@ -55,7 +46,6 @@ def _handle_question(question: str) -> None:
     with st.chat_message("assistant"):
         full_answer = ""
         ctx = None
-
         # Step-by-step status panel (collapsible after done)
         with st.status("Searching document graph…", expanded=True) as status:
             try:
@@ -125,7 +115,6 @@ def _handle_question(question: str) -> None:
             "reduction_pct": sd.get("reduction_pct", 0),
             "scaledown_used": bool(sd),
         })
-
         # 5. Show citations below the streamed text
         if ctx.citations:
             render_citations(ctx.citations, ctx.confidence, getattr(ctx, "scaledown_stats", {}))

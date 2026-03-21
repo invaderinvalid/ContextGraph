@@ -43,19 +43,12 @@ async def synthesize_answer(
     llm: LLMClient,
     settings: Settings,
 ) -> tuple[str, float, list[dict]]:
-    """
-    Final LLM call.
-    Returns (answer_text, confidence_score, used_citations).
-    """
     messages = build_synthesis_messages(question, context)
     raw_answer = await llm.complete(messages, max_tokens=2048, temperature=0.1)
     answer, confidence = _parse_answer(raw_answer)
-
     # Determine which citations were actually referenced in the answer
     used_citations = _match_used_citations(answer, citations)
-
     return answer, confidence, used_citations
-
 
 def synthesize_answer_sync(
     question: str,
@@ -67,7 +60,6 @@ def synthesize_answer_sync(
     import asyncio
     return asyncio.run(synthesize_answer(question, context, citations, llm, settings))
 
-
 def _parse_answer(raw: str) -> tuple[str, float]:
     """Extract the main answer text and confidence score."""
     confidence = 0.7  # default
@@ -78,11 +70,9 @@ def _parse_answer(raw: str) -> tuple[str, float]:
             confidence = max(0.0, min(1.0, confidence))
         except ValueError:
             pass
-
     # Remove the confidence line from the answer body
     answer = re.sub(r"\n*Confidence:\s*[\d\.]+\s*$", "", raw, flags=re.IGNORECASE).strip()
     return answer, confidence
-
 
 def _match_used_citations(answer: str, citations: list[dict]) -> list[dict]:
     """
@@ -98,5 +88,4 @@ def _match_used_citations(answer: str, citations: list[dict]) -> list[dict]:
             if len(part) > 5 and part.lower() in answer_lower:
                 used.append(citation)
                 break
-
     return used if used else citations[:3]
